@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kyle's HTML Reports</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f8f9fa; color: #333; padding: 2rem; }
+        .container { max-width: 800px; margin: 0 auto; }
+        h1 { margin-bottom: 1.5rem; color: #1a1a2e; }
+        .report-list { list-style: none; }
+        .report-item { background: #fff; border-radius: 8px; padding: 1.2rem 1.5rem; margin-bottom: 1rem; box-shadow: 0 1px 3px rgba(0,0,0,0.08); transition: box-shadow 0.2s; }
+        .report-item:hover { box-shadow: 0 2px 8px rgba(0,0,0,0.15); }
+        .report-item a { text-decoration: none; color: #0056b3; font-size: 1.1rem; font-weight: 600; }
+        .report-item .date { color: #888; font-size: 0.85rem; margin-top: 0.3rem; }
+        .report-item .desc { color: #555; font-size: 0.95rem; margin-top: 0.4rem; }
+        .empty { color: #999; font-style: italic; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Reports</h1>
+        <ul class="report-list" id="reports"></ul>
+    </div>
+    <script>
+        fetch('reports/manifest.json')
+            .then(r => r.json())
+            .then(reports => {
+                const list = document.getElementById('reports');
+                if (!reports.length) {
+                    list.innerHTML = '<li class="empty">No reports yet.</li>';
+                    return;
+                }
+                reports.sort((a, b) => new Date(b.date) - new Date(a.date));
+                reports.forEach(r => {
+                    const li = document.createElement('li');
+                    li.className = 'report-item';
+                    li.innerHTML = `<a href="${r.file}">${r.title}</a><div class="date">${new Date(r.date).toLocaleDateString()}</div><div class="desc">${r.description || ''}</div>`;
+                    list.appendChild(li);
+                });
+            });
+    </script>
+</body>
+</html>
